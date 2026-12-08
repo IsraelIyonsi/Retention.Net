@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Retention.NET
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Retention.NET
+
+      - uses: actions/checkout@v4
+        with:
+          repository: IsraelIyonsi/Anonymization.NET
+          path: Anonymization.NET
+
+      - uses: actions/checkout@v4
+        with:
+          repository: IsraelIyonsi/AuditChain.NET
+          path: AuditChain.NET
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Retention.NET/**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Vulnerability audit
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          dotnet list src/Retention.Net package --vulnerable --include-transitive
+          dotnet list src/Retention.Net.AuditChain package --vulnerable --include-transitive
+          dotnet list src/Retention.Net.Hosting package --vulnerable --include-transitive
+
+      - name: Pack
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          dotnet pack src/Retention.Net/Retention.Net.csproj --configuration Release --no-build --output artifacts
+          dotnet pack src/Retention.Net.AuditChain/Retention.Net.AuditChain.csproj --configuration Release --no-build --output artifacts
+          dotnet pack src/Retention.Net.Hosting/Retention.Net.Hosting.csproj --configuration Release --no-build --output artifacts
+
+      - name: Upload package artifact
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: |
+            Retention.NET/artifacts/*.nupkg
+            Retention.NET/artifacts/*.snupkg
+
+  ef-latest-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Retention.NET
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Retention.NET
+
+      - uses: actions/checkout@v4
+        with:
+          repository: IsraelIyonsi/Anonymization.NET
+          path: Anonymization.NET
+
+      - uses: actions/checkout@v4
+        with:
+          repository: IsraelIyonsi/AuditChain.NET
+          path: AuditChain.NET
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Test against the latest EF Core minor per line
+        run: >
+          dotnet test tests/Retention.Net.Tests --configuration Release
+          -p:EfCoreNet8Version="9.*" -p:CachingMemoryNet8Version="9.*" -p:EfCoreNet10Version="10.*"
+          -p:HostingAbstractionsNet8Version="9.*" -p:HostingAbstractionsNet10Version="10.*"

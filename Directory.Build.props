@@ -1,0 +1,21 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <EfCoreNet8Version Condition="'$(EfCoreNet8Version)' == ''">8.0.0</EfCoreNet8Version>
+    <CachingMemoryNet8Version Condition="'$(CachingMemoryNet8Version)' == ''">8.0.1</CachingMemoryNet8Version>
+    <EfCoreNet10Version Condition="'$(EfCoreNet10Version)' == ''">10.0.0</EfCoreNet10Version>
+    <HostingAbstractionsNet8Version Condition="'$(HostingAbstractionsNet8Version)' == ''">8.0.0</HostingAbstractionsNet8Version>
+    <HostingAbstractionsNet10Version Condition="'$(HostingAbstractionsNet10Version)' == ''">10.0.0</HostingAbstractionsNet10Version>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

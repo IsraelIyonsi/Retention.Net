@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <RootNamespace>Retention.AuditChain</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Retention.Net.AuditChain</PackageId>
+    <Version>0.1.0</Version>
+    <Title>Retention.NET AuditChain adapter</Title>
+    <Authors>Israel Iyonsi</Authors>
+    <Copyright>Copyright (c) 2026 Israel Iyonsi</Copyright>
+    <Description>Optional adapter that records Retention.Net sweep receipts into an AuditChain.Net tamper-evident hash chain.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/IsraelIyonsi/Retention.NET</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/IsraelIyonsi/Retention.NET</PackageProjectUrl>
+    <PackageTags>retention;audit-log;hash-chain;gdpr;ndpa;entity-framework-core</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Retention.Net\Retention.Net.csproj" />
+    <ProjectReference Include="..\..\..\AuditChain.NET\src\AuditChain.Net\AuditChain.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
